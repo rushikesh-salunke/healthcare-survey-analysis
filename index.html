@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Healthcare Training Needs — Findings & Priority Report</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --panel:#121a2b;
+    --ink:#e6eefc;
+    --muted:#a8b4cc;
+    --accent:#66d9e8;
+    --accent-2:#74c0fc;
+    --accent-3:#ffd43b;
+    --ok:#51cf66;
+    --warn:#fcc419;
+    --bad:#ff6b6b;
+    --border:#22304d;
+    --chip:#192642;
+    --high:#4dabf7;
+    --med:#91a7ff;
+    --low:#adb5bd;
+  }
+  * { box-sizing: border-box }
+  body{
+    margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--ink); line-height:1.5;
+  }
+  a{ color: var(--accent-2); text-decoration: none }
+  header{
+    position: sticky; top:0; z-index: 5;
+    backdrop-filter: blur(6px); background: linear-gradient(to bottom, rgba(11,18,32,.92), rgba(11,18,32,.75));
+    border-bottom:1px solid var(--border);
+  }
+  .container{ max-width:1100px; margin:0 auto; padding: 16px 20px }
+  .title{ display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap }
+  .title h1{ font-size: clamp(20px, 2.4vw, 28px); margin:0 }
+  .meta{ color: var(--muted); font-size: 14px }
+  .actions{ margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+  .btn{
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    color:#07101f; border:none; padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer;
+    box-shadow: 0 6px 16px rgba(102,217,232,.25);
+  }
+  main{ padding: 18px 20px }
+  section{
+    background: var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px;
+  }
+  h2{ font-size: clamp(18px, 2vw, 22px); margin:0 0 8px }
+  h3{ font-size: 16px; margin: 14px 0 8px; color: var(--accent-2) }
+  p{ margin: 8px 0 }
+  .grid{ display:grid; grid-template-columns: repeat(12, 1fr); gap:12px }
+  .col-6{ grid-column: span 6 }
+  .col-12{ grid-column: span 12 }
+  @media (max-width: 720px){
+    .col-6{ grid-column: span 12 }
+  }
+  .pill{ background: var(--chip); border:1px solid var(--border); color:var(--ink); border-radius:999px; padding:6px 10px; font-size:12px; margin-right:8px; display:inline-block; margin-bottom:6px}
+  .hr{ height:1px; background: var(--border); margin:12px 0 }
+  .list{ padding-left:18px; margin:6px 0 }
+  .list li{ margin:4px 0 }
+  .kpi{
+    display:flex; gap:12px; flex-wrap:wrap; margin: 8px 0 0;
+  }
+  .kpi .card{
+    background: var(--chip); border:1px solid var(--border); border-radius:12px; padding:10px 12px; min-width: 180px;
+  }
+  .kpi .label{ color: var(--muted); font-size:12px }
+  .kpi .value{ font-weight:800; font-size: 18px }
+  /* Qualitative bar chart */
+  .bar{
+    display:flex; align-items:center; gap:10px; margin:8px 0; flex-wrap:wrap;
+  }
+  .bar .name{ flex: 0 0 320px; color: var(--ink); font-weight:600; font-size: 14px }
+  @media (max-width: 720px){ .bar .name{ flex: 1 1 100% } }
+  .bar .track{ flex:1; height:14px; background:#0e172a; border:1px solid var(--border); border-radius:8px; overflow:hidden; min-width: 180px }
+  .bar .fill{ height:100%; background: linear-gradient(90deg, var(--high), var(--accent-2)); width:60% }
+  .bar .badge{ font-size:12px; color:#061022; font-weight:700; padding:2px 8px; border-radius:999px; background: var(--accent-3) }
+  .badge.high{ background: #8ce99a }
+  .badge.medium{ background: #ffd43b }
+  .badge.low{ background: #ffa8a8 }
+  .legend{ display:flex; gap:10px; flex-wrap:wrap; margin-top:8px }
+  .legend .key{ display:flex; align-items:center; gap:8px; font-size:12px; color: var(--muted) }
+  .swatch{ width:14px; height:14px; border-radius:3px; border:1px solid var(--border) }
+  .swatch.high{ background: var(--high) }
+  .swatch.med{ background: var(--med) }
+  .swatch.low{ background: var(--low) }
+  /* Heatmap */
+  .heatmap{ overflow:auto; }
+  .heat-grid{ border-collapse: collapse; width:100%; min-width: 760px; }
+  .heat-grid th, .heat-grid td{
+    border:1px solid var(--border); padding:8px; text-align:center; font-size:13px;
+  }
+  .heat-grid th{ position: sticky; top:0; background:#0f1728; color: var(--muted) }
+  .cell{ border-radius:6px; padding:8px; font-weight:700 }
+  .h-high{ background: rgba(77,171,247,.28); color:#eaf4ff }
+  .h-med{ background: rgba(145,167,255,.25); color:#ecf0ff }
+  .h-low{ background: rgba(173,181,189,.18); color:#eef0f2 }
+  /* Priority matrix */
+  .matrix{ display:grid; grid-template-columns: repeat(2, 1fr); gap:12px }
+  .quadrant{ border:1px dashed var(--border); border-radius:12px; padding:10px; min-height:130px; background: #0f182c }
+  .q-title{ font-weight:800; font-size:13px; color: var(--muted); margin-bottom:8px }
+  .chip{ display:inline-flex; align-items:center; gap:6px; background:#12203a; border:1px solid var(--border); color:var(--ink); border-radius:999px; padding:6px 10px; font-size:12px; margin:6px 6px 0 0 }
+  .icon{ width:10px; height:10px; border-radius:50% }
+  .impact{ background: var(--ok) }
+  .risk{ background: var(--bad) }
+  /* Go/No-Go checklist */
+  .checklist{ border:1px solid var(--border); border-radius:12px; overflow:hidden }
+  .checklist table{ width:100%; border-collapse: collapse }
+  .checklist th, .checklist td{ border-bottom:1px solid var(--border); padding:10px; font-size:13px; vertical-align: top }
+  .status{ font-weight:800; padding:4px 8px; border-radius:999px; display:inline-block }
+  .s-unknown{ background:#2b344a; color:#cbd6ee; border:1px solid var(--border) }
+  .s-go{ background:#13351e; color:#9bf6b0; border:1px solid #1d5b2f }
+  .s-nogo{ background:#3b1a1a; color:#ffb3b3; border:1px solid #5c2626 }
+  /* Print styles */
+  @media print{
+    header{ position: static; }
+    .actions{ display:none }
+    body{ background:#fff; color:#000 }
+    section{ break-inside: avoid; background:#fff; border-color:#ccc }
+    .pill, .chip, .card{ background:#f5f7fb !important; border-color:#e5e8f0 !important; color:#000 }
+    .heat-grid th{ background:#f0f3fa; color:#000 }
+    .badge.high{ background:#9ae6b4 }
+    .badge.medium{ background:#faf089 }
+    .badge.low{ background:#feb2b2 }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="container title">
+      <div>
+        <h1>Healthcare Training Needs — Findings & Priority Report</h1>
+        <div class="meta">Source: “Healthcare Domain Awareness Survey (Responses).xlsx” • Prepared: <span id="today"></span></div>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="window.print()">Print to PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Executive Summary -->
+    <section>
+      <h2>Executive summary</h2>
+      <p>The survey shows strong demand for practical, hands-on learning tied to real EHR/FHIR workflows, clear HIPAA guidance, and mentorship from technical domain experts. The least-confident areas are FHIR, SMART on FHIR, EHR workflows (Epic/Cerner/Athena), HIPAA/compliance, and US healthcare basics. Preferred formats are structured internal sessions, hands-on labs/sandboxes, real project walkthroughs, and expert office hours.</p>
+      <div class="kpi">
+        <div class="card">
+          <div class="label">Most requested learning modes</div>
+          <div class="value">Hands-on labs, real demos, structured sessions</div>
+        </div>
+        <div class="card">
+          <div class="label">Top confidence gaps</div>
+          <div class="value">FHIR, SMART auth, HIPAA, EHR workflows</div>
+        </div>
+        <div class="card">
+          <div class="label">Audience highlights</div>
+          <div class="value">Frontend/UI, Backend/ETL, Mobile, QA, Dev Process</div>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div>
+        <span class="pill">Focus: Practical integrations</span>
+        <span class="pill">Focus: Compliance by design</span>
+        <span class="pill">Focus: US healthcare 101</span>
+        <span class="pill">Mentorship & office hours</span>
+        <span class="pill">Standardized guides/boilerplates</span>
+      </div>
+    </section>
+
+    <!-- Priority Findings (Go/No-Go checks) -->
+    <section>
+      <h2>Major findings to check on priority</h2>
+      <div class="checklist">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:34%">Finding</th>
+              <th>Go/No‑Go checks</th>
+              <th style="width:120px">Status</th>
+            </tr>
+          </thead>
+          <tbody id="priority-table">
+            <!-- populated by JS -->
+          </tbody>
+        </table>
+      </div>
+      <p class="meta">Tip: Use this table as your readiness gate. Mark each item Go / No‑Go as you set up sandboxes, guides, and sessions.</p>
+    </section>
+
+    <!-- Visuals: Qualitative charts -->
+    <section>
+      <h2>Training needs — qualitative intensity</h2>
+      <p class="meta">Qualitative bars reflect relative intensity from the survey (High/Medium/Low). Useful for prioritization when exact counts vary due to multi-select responses.</p>
+      <div id="bars"></div>
+      <div class="legend">
+        <div class="key"><span class="swatch high"></span> High need</div>
+        <div class="key"><span class="swatch med"></span> Medium need</div>
+        <div class="key"><span class="swatch low"></span> Lower need (still relevant)</div>
+      </div>
+    </section>
+
+    <!-- Heatmap: Role x Topic -->
+    <section>
+      <h2>Experience and capability patterns</h2>
+      <div class="grid">
+        <div class="col-12">
+          <h3>Heatmap — Confidence gaps by audience</h3>
+          <div class="heatmap">
+            <table class="heat-grid" id="heatmap-table">
+              <!-- populated by JS -->
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="grid">
+        <div class="col-6 col-12">
+          <h3>Audience-tailored focus</h3>
+          <ul class="list">
+            <li><strong>Beginners (1–3 yrs):</strong> US healthcare 101, FHIR 101 (Patient/Observation/Encounter), SMART quickstart with PKCE, HIPAA essentials. Small guided labs.</li>
+            <li><strong>Mid-level (4–6 yrs):</strong> EHR sandbox deep dives, auth and scope troubleshooting, integration patterns (bulk FHIR, subscriptions), QA/security practices.</li>
+            <li><strong>Seniors (7+ yrs):</strong> Architecture & governance, threat modeling, compliance-by-design, performance/resilience, stakeholder alignment with clinicians.</li>
+          </ul>
+        </div>
+        <div class="col-6 col-12">
+          <h3>Capability-specific emphasis</h3>
+          <ul class="list">
+            <li><strong>Frontend:</strong> SMART auth modules (OAuth2/OIDC/PKCE), FHIR client wrappers, scope-based route guards, error boundaries, accessibility and clinician-friendly UI patterns, secure token handling.</li>
+            <li><strong>Backend:</strong> FHIR proxy/gateway, validation/mapping, de‑identification, audit logging, job queues, retries/idempotency, bulk FHIR, observability and rate limits.</li>
+            <li><strong>Mobile App:</strong> Secure storage, offline-first sync for FHIR Bundles, background tasks, biometric unlock, screenshot/log redaction, consent flows.</li>
+            <li><strong>Quality Assurance:</strong> HIPAA-aware test strategy, scope/access control matrices, performance & security testing mapped to clinical workflows, synthetic data and audit evidence.</li>
+            <li><strong>Development Process/Practices:</strong> Secure SDLC, threat modeling, privacy reviews, coding standards, PR templates with HIPAA checks, incident runbooks, SLOs and governance.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capability Solutions -->
+    <section>
+      <h2>Capability-specific solutions and accelerators</h2>
+      <div class="grid">
+        <div class="col-6 col-12">
+          <h3>Frontend</h3>
+          <ul class="list">
+            <li>Deliver a framework-agnostic SMART Auth SDK (PKCE, token refresh, scope helpers) with adapters for React/Angular.</li>
+            <li>Provide a FHIR UI kit: Patient banner, Vitals graph, Med list, with accessibility checks (WCAG) built-in.</li>
+            <li>Ship example screens: SMART launch → Patient list → Observation timeline, including error handling and audit logging.</li>
+          </ul>
+          <h3>Backend</h3>
+          <ul class="list">
+            <li>Reference FHIR Proxy (e.g., FastAPI/Node): request signing, token exchange, scope enforcement, caching, retry/idempotency.</li>
+            <li>ETL template: Bulk FHIR import/export, validation (profiles), de-identification pipeline, and PHI-safe logging.</li>
+            <li>Observability starter: structured logs with PHI redaction, audit trails, traces, alerting and SLO dashboards.</li>
+          </ul>
+          <h3>Mobile App</h3>
+          <ul class="list">
+            <li>Mobile SMART Auth module with secure storage, biometric unlock, token rotation, and session timeout.</li>
+            <li>Offline-first data layer: queue writes as FHIR Bundles, conflict resolution, background sync with network awareness.</li>
+            <li>Privacy controls: screenshot blocking/redaction, log redaction, consent and data export/delete UX.</li>
+          </ul>
+        </div>
+        <div class="col-6 col-12">
+          <h3>Quality Assurance</h3>
+          <ul class="list">
+            <li>HIPAA test kit: access control matrix, scope tests, audit log verification, PHI masking checks, evidence templates.</li>
+            <li>Performance suite mapped to clinical scenarios (e.g., 95th percentile read of Patient/Observation under concurrency) + baseline SLOs.</li>
+            <li>Security tests: OAuth2 flow/PKCE negative tests, token leakage checks, dependency scanning and DAST checklist.</li>
+          </ul>
+          <h3>Development Process/Practices</h3>
+          <ul class="list">
+            <li>Secure SDLC: PR template with HIPAA/PHI checklist, threat modeling lite (STRIDE) gate, and privacy review in DoD.</li>
+            <li>Policy as code: pre-commit hooks to block PHI in logs, CI checks for dependency vulns, IaC guardrails for logging/storage.</li>
+            <li>Runbooks & governance: incident/breach playbooks, data retention/deletion SOPs, change management with clinician sign-off.</li>
+          </ul>
+          <h3>Suggested labs/capstones</h3>
+          <ul class="list">
+            <li>Build a SMART “Vitals Viewer” (Frontend + Backend proxy) with audit logging and A11y checks.</li>
+            <li>Mobile “Patient Diary” with offline sync and consent management.</li>
+            <li>QA compliance suite automating scope denials and PHI redaction tests; publish evidence report.</li>
+            <li>Bulk FHIR ETL with de-identification and analytics-ready output.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Priority Matrix -->
+    <section>
+      <h2>Priority matrix (Impact vs Effort)</h2>
+      <div class="matrix">
+        <div class="quadrant">
+          <div class="q-title">High Impact / Low Effort — Do First</div>
+          <div id="q1"></div>
+        </div>
+        <div class="quadrant">
+          <div class="q-title">High Impact / High Effort — Plan & Deliver</div>
+          <div id="q2"></div>
+        </div>
+        <div class="quadrant">
+          <div class="q-title">Medium Impact / Low Effort — Quick Wins</div>
+          <div id="q3"></div>
+        </div>
+        <div class="quadrant">
+          <div class="q-title">Medium Impact / High Effort — Stage Later</div>
+          <div id="q4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-week Action Plan -->
+    <section>
+      <h2>Two-week action plan</h2>
+      <ul class="list">
+        <li><strong>Provision sandboxes and samples:</strong> HAPI/Medplum access; SMART starters for Frontend; FHIR Proxy for Backend; Mobile Auth module; QA test kit; Postman collections.</li>
+        <li><strong>Run keystone workshops:</strong> HIPAA for engineers (PHI handling, secure logging, masking); SMART on FHIR auth deep dive with working demo + troubleshooting.</li>
+        <li><strong>Publish the core kit:</strong> Implementation guides (auth flows, FHIR search patterns, error handling, retries), QA compliance checklist, logging/PII policy, PR templates.</li>
+        <li><strong>Set up expert touchpoints:</strong> Weekly office hours and a 30‑min scenario session with rotating healthcare use cases (record sessions).</li>
+        <li><strong>Knowledge hub:</strong> Centralize roadmaps, labs, demos, standards updates, and governance artifacts.</li>
+      </ul>
+    </section>
+
+    <!-- Notes -->
+    <section>
+      <h2>Notes and assumptions</h2>
+      <ul class="list">
+        <li>Insights derive from the provided survey responses. Many questions were multi-select; qualitative charts reflect relative intensity rather than exact counts.</li>
+        <li>If you track years of experience and capability per respondent, you can update the heatmap mapping in the script for more granular internal presentations.</li>
+        <li>This report is optimized for PDF export via your browser’s Print to PDF.</li>
+      </ul>
+    </section>
+  </main>
+
+<script>
+  // Date
+  document.getElementById('today').textContent = new Date().toLocaleDateString();
+
+  // Priority checklist data (editable)
+  const priorities = [
+    {
+      finding: 'Hands-on access gap: FHIR/SMART/EHR',
+      checks: [
+        'Team-wide FHIR sandbox access (HAPI/Medplum) provisioned with credentials',
+        'SMART on FHIR sample apps for Frontend (UI) and Mobile that launch and read Patient/Observation',
+        'Backend FHIR Proxy available with auth and scope enforcement',
+        'At least one EHR vendor sandbox account + recorded app registration walkthrough'
+      ],
+      status: 'Unknown'
+    },
+    {
+      finding: 'Compliance uncertainty: HIPAA/privacy/security in practice',
+      checks: [
+        '“HIPAA for engineers” guide + 60–90 min workshop scheduled',
+        'Lower envs are PHI-free (synthetic data); log redaction enforced',
+        'Standard Data Handling SOP and incident/breach runbook available'
+      ],
+      status: 'Unknown'
+    },
+    {
+      finding: 'Authentication & authorization confusion',
+      checks: [
+        'Diagrams + code-along lab for SMART EHR launch using PKCE',
+        'Per-capability library recommendations (Frontend/Mobile/Backend) and sample configs documented',
+        'Troubleshooting guide for common auth errors and scope issues'
+      ],
+      status: 'Unknown'
+    },
+    {
+      finding: 'Need for structured roadmap & standardization',
+      checks: [
+        'Published 4–6 week syllabus with weekly outcomes and assessments',
+        'Standardized implementation guides (FHIR search, error handling, retries, audit logging)',
+        'Centralized boilerplates and Postman collections'
+      ],
+      status: 'Unknown'
+    },
+    {
+      finding: 'QA-specific requirements under-served',
+      checks: [
+        'HIPAA-aware test checklists and access control matrix',
+        'Performance/load scenarios mapped to clinical workflows with baseline SLOs',
+        'Synthetic data generation/masking utilities for test data'
+      ],
+      status: 'Unknown'
+    },
+    {
+      finding: 'Domain fundamentals missing',
+      checks: [
+        'US Healthcare 101 session tied to concrete FHIR resources',
+        'Quick-ref glossary and workflow-to-FHIR mapping cheatsheet'
+      ],
+      status: 'Unknown'
+    },
+    {
+      finding: 'Desire for real walkthroughs & expert mentorship',
+      checks: [
+        'Two+ recorded walkthroughs (auth, data flow, observability) scheduled',
+        'Weekly office hours + 30‑min scenario session with rotating use cases'
+      ],
+      status: 'Unknown'
+    },
+    {
+      finding: 'Patient-centered design & accessibility',
+      checks: [
+        'A11y and patient/clinician UX mini-module with checklists',
+        'Mobile guidance (secure storage, screenshot redaction, offline sync)'
+      ],
+      status: 'Unknown'
+    }
+  ];
+
+  // Render priority table
+  const tbody = document.getElementById('priority-table');
+  priorities.forEach(p => {
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td'); td1.textContent = p.finding;
+    const td2 = document.createElement('td');
+    const ul = document.createElement('ul'); ul.className = 'list';
+    p.checks.forEach(c => { const li = document.createElement('li'); li.textContent = c; ul.appendChild(li); });
+    td2.appendChild(ul);
+    const td3 = document.createElement('td');
+    const span = document.createElement('span');
+    span.className = 'status s-unknown'; span.textContent = 'Unknown';
+    td3.appendChild(span);
+    tr.append(td1, td2, td3);
+    tbody.appendChild(tr);
+  });
+
+  // Qualitative bars (editable)
+  // level: 'high' | 'medium' | 'low' — used for color; width uses a mapped percentage
+  const qualitativeBars = [
+    { name: 'FHIR essentials (resources, search, profiles)', level: 'high' },
+    { name: 'SMART on FHIR auth (OAuth2/OIDC/PKCE)', level: 'high' },
+    { name: 'HIPAA, PHI handling, secure SDLC', level: 'high' },
+    { name: 'EHR workflows (Epic/Cerner) & sandbox onboarding', level: 'high' },
+    { name: 'US healthcare system basics', level: 'high' },
+    { name: 'Testing: performance, security, compliance (QA)', level: 'medium' },
+    { name: 'Patient-centered design & accessibility', level: 'medium' },
+    { name: 'Observability & audit logging', level: 'medium' },
+    { name: 'Advanced integrations (bulk FHIR, subscriptions)', level: 'medium' }
+  ];
+  const levelMap = { high: 95, medium: 65, low: 40 };
+  const bars = document.getElementById('bars');
+  qualitativeBars.forEach(item => {
+    const row = document.createElement('div'); row.className = 'bar';
+    const name = document.createElement('div'); name.className = 'name'; name.textContent = item.name;
+    const track = document.createElement('div'); track.className = 'track';
+    const fill = document.createElement('div'); fill.className = 'fill';
+    fill.style.width = levelMap[item.level] + '%';
+    fill.style.background = item.level === 'high' ? 'linear-gradient(90deg, var(--high), var(--accent-2))'
+                         : item.level === 'medium' ? 'linear-gradient(90deg, var(--med), #8ea9ff)'
+                         : 'linear-gradient(90deg, var(--low), #c1c7ce)';
+    const badge = document.createElement('span'); badge.className = 'badge ' + (item.level === 'high' ? 'high' : item.level === 'medium' ? 'medium' : 'low');
+    badge.textContent = item.level.charAt(0).toUpperCase() + item.level.slice(1);
+    track.appendChild(fill);
+    row.append(name, track, badge);
+    bars.appendChild(row);
+  });
+
+  // Heatmap data (editable): rows = Topics, cols = Audiences
+  const heatmap = {
+    audiences: [
+      'Beginners (1–3y)',
+      'Mid-level (4–6y)',
+      'Senior (7+y)',
+      'Frontend',
+      'Backend',
+      'Mobile App',
+      'Quality Assurance',
+      'Dev Process/Practices'
+    ],
+    topics: [
+      { name: 'FHIR fundamentals', levels: ['high','high','medium','high','high','high','medium','medium'] },
+      { name: 'SMART auth (OAuth2/OIDC/PKCE)', levels: ['high','high','medium','high','high','high','medium','medium'] },
+      { name: 'EHR sandbox onboarding', levels: ['medium','high','medium','high','medium','high','medium','medium'] },
+      { name: 'HIPAA & PHI handling', levels: ['high','high','high','high','high','high','high','high'] },
+      { name: 'US healthcare basics', levels: ['high','medium','medium','medium','medium','medium','medium','medium'] },
+      { name: 'Integration patterns (bulk, subscriptions)', levels: ['medium','high','high','medium','high','medium','medium','medium'] },
+      { name: 'Observability & audit logging', levels: ['medium','high','high','medium','high','medium','high','high'] },
+      { name: 'Patient-centered design & accessibility', levels: ['medium','medium','medium','high','low','high','medium','medium'] },
+      { name: 'Testing: perf/security/compliance', levels: ['medium','high','high','medium','high','medium','high','high'] }
+    ]
+  };
+
+  // Render heatmap
+  const hm = document.getElementById('heatmap-table');
+  const thead = document.createElement('thead');
+  const thr = document.createElement('tr');
+  thr.appendChild(document.createElement('th')); // corner
+  heatmap.audiences.forEach(a => {
+    const th = document.createElement('th'); th.textContent = a; thr.appendChild(th);
+  });
+  thead.appendChild(thr); hm.appendChild(thead);
+  const tb = document.createElement('tbody');
+  heatmap.topics.forEach(t => {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th'); th.textContent = t.name; tr.appendChild(th);
+    t.levels.forEach(level => {
+      const td = document.createElement('td');
+      const div = document.createElement('div');
+      div.className = 'cell ' + (level==='high' ? 'h-high' : level==='medium' ? 'h-med' : 'h-low');
+      div.textContent = level.charAt(0).toUpperCase() + level.slice(1);
+      td.appendChild(div);
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  hm.appendChild(tb);
+
+  // Priority matrix chips (editable)
+  const matrix = {
+    q1: [
+      { label: 'Publish syllabus & guides', impact: 'High' },
+      { label: 'Provide FHIR sandbox access', impact: 'High' },
+      { label: 'Postman collections & starters', impact: 'High' },
+      { label: 'Office hours schedule', impact: 'High' }
+    ],
+    q2: [
+      { label: 'SMART auth deep dive + demo', impact: 'High' },
+      { label: 'HIPAA workshop (with labs)', impact: 'High' },
+      { label: 'EHR sandbox walkthroughs (Epic/Cerner)', impact: 'High' }
+    ],
+    q3: [
+      { label: 'Auth troubleshooting guide', impact: 'Med' },
+      { label: 'Glossary & FHIR mapping cheatsheet', impact: 'Med' }
+    ],
+    q4: [
+      { label: 'Advanced integrations (bulk, subscriptions)', impact: 'Med' },
+      { label: 'Resilience/chaos drills', impact: 'Med' }
+    ]
+  };
+  const addChip = (el, item) => {
+    const chip = document.createElement('span'); chip.className = 'chip';
+    const dot = document.createElement('span'); dot.className = 'icon ' + (item.impact==='High' ? 'impact' : 'risk');
+    chip.append(dot, document.createTextNode(item.label));
+    el.appendChild(chip);
+  };
+  ['q1','q2','q3','q4'].forEach(q=>{
+    const el = document.getElementById(q);
+    matrix[q].forEach(item => addChip(el, item));
+  });
+</script>
+</body>
+</html>
